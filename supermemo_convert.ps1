@@ -1,9 +1,9 @@
-﻿# Convert the modern template HTML to SuperMemo 18 (SM18) compatible HTML.
+﻿# Convert the modern template HTML to SuperMemo (SuperMemo) compatible HTML.
 # Rules: inline styles only (no <style>/class), no pseudo elements, no
 # border-radius / max-width / flex / grid, native list markers (disc/circle),
 # h2-h4 become styled divs, footnote markers become superscripts.
 # Usage:
-#   powershell -ExecutionPolicy Bypass -File sm18_convert.ps1 -InDir "C:\...\output\2HTML\output" -OutDir "C:\...\output\2HTML\sm18"
+#   powershell -ExecutionPolicy Bypass -File supermemo_convert.ps1 -InDir "C:\...\output\2HTML\output" -OutDir "C:\...\output\2HTML\supermemo"
 param(
     [Parameter(Mandatory = $true)][string]$InDir,
     [Parameter(Mandatory = $true)][string]$OutDir,
@@ -115,4 +115,4 @@ foreach ($f in $files) {
     $outPath = Join-Path $OutDir $f.Name
     [System.IO.File]::WriteAllText($outPath, $html, (New-Object System.Text.UTF8Encoding $false))
 }
-Write-Host ("SM18 conversion done: {0} files -> {1}" -f $files.Count, $OutDir)
+Write-Host ("SuperMemo conversion done: {0} files -> {1}" -f $files.Count, $OutDir)

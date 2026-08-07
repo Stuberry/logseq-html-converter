@@ -1,7 +1,7 @@
-﻿# Logseq -> HTML（SM18）转换器 GUI
+﻿# Logseq -> HTML（SuperMemo）转换器 GUI
 # 用法：双击 启动转换器.bat（或本脚本以 -STA 运行）。
 # 拖入任意数量的 .md 页面 -> 点「开始转换」-> 自动输出到
-#   output\2HTML\output（现代版）与 output\2HTML\sm18（SM18 版）。
+#   output\2HTML\output（现代版）与 output\2HTML\supermemo（SuperMemo 版）。
 # 同名输出不覆盖：已存在时命名为 "名称 (1).html"、"名称 (2).html"……
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -86,7 +86,7 @@ function Set-UiBusy([bool]$busy) {
     $script:txtOutRoot.Enabled = -not $busy
     $script:txtTemp.Enabled   = -not $busy
     $script:cbModern.Enabled  = -not $busy
-    $script:cbSm18.Enabled    = -not $busy
+    $script:cbSupermemo.Enabled    = -not $busy
     $script:cbAuto.Enabled    = -not $busy
     $script:progressBar.Visible = $busy
     if ($busy) { $script:lblStatus.Text = '转换中……' } else { $script:lblStatus.Text = '就绪' }
@@ -140,17 +140,17 @@ function Start-Conversion {
     Append-Log '========== 开始转换 =========='
     $files = @($script:fileList.ToArray())
     $doModern = [bool]$script:cbModern.Checked
-    $doSm18 = [bool]$script:cbSm18.Checked
+    $doSupermemo = [bool]$script:cbSupermemo.Checked
     $script:job = Start-Job -ScriptBlock {
-        param($runner, $graphRoot, $sourceDir, $outRoot, $tempDir, $files, $doModern, $doSm18)
-        & $runner -GraphRoot $graphRoot -SourceDir $sourceDir -OutRoot $outRoot -TempDir $tempDir -Files $files -DoModern:$doModern -DoSm18:$doSm18
-    } -ArgumentList $script:runnerPath, $graphRoot, $sourceDir, $outRoot, $tempDir, $files, $doModern, $doSm18
+        param($runner, $graphRoot, $sourceDir, $outRoot, $tempDir, $files, $doModern, $doSupermemo)
+        & $runner -GraphRoot $graphRoot -SourceDir $sourceDir -OutRoot $outRoot -TempDir $tempDir -Files $files -DoModern:$doModern -DoSupermemo:$doSupermemo
+    } -ArgumentList $script:runnerPath, $graphRoot, $sourceDir, $outRoot, $tempDir, $files, $doModern, $doSupermemo
     $script:jobTimer.Start()
 }
 
 # ---------------- form ----------------
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Logseq → HTML（SM18）转换器'
+$form.Text = 'Logseq → HTML（SuperMemo）转换器'
 $form.ClientSize = New-Object System.Drawing.Size(980, 768)
 $form.MinimumSize = New-Object System.Drawing.Size(900, 700)
 $form.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
@@ -165,7 +165,7 @@ $form.Controls.Add($header)
 
 $lblTitle = New-Object System.Windows.Forms.Label
 $lblTitle.Bounds = New-Object System.Drawing.Rectangle(20, 12, 760, 32)
-$lblTitle.Text = 'Logseq → HTML（SM18）转换器'
+$lblTitle.Text = 'Logseq → HTML（SuperMemo）转换器'
 $lblTitle.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 15, [System.Drawing.FontStyle]::Bold)
 $lblTitle.ForeColor = [System.Drawing.Color]::White
 $header.Controls.Add($lblTitle)
@@ -237,11 +237,11 @@ $script:cbModern.Text = '现代版 HTML（output\2HTML\output）'
 $script:cbModern.Checked = $true
 $grp2.Controls.Add($script:cbModern)
 
-$script:cbSm18 = New-Object System.Windows.Forms.CheckBox
-$script:cbSm18.Bounds = New-Object System.Drawing.Rectangle(14, 56, 258, 24)
-$script:cbSm18.Text = 'SM18 兼容版（sm18\，最终成品）'
-$script:cbSm18.Checked = $true
-$grp2.Controls.Add($script:cbSm18)
+$script:cbSupermemo = New-Object System.Windows.Forms.CheckBox
+$script:cbSupermemo.Bounds = New-Object System.Drawing.Rectangle(14, 56, 258, 24)
+$script:cbSupermemo.Text = 'SuperMemo 兼容版（supermemo\，最终成品）'
+$script:cbSupermemo.Checked = $true
+$grp2.Controls.Add($script:cbSupermemo)
 
 $script:cbAuto = New-Object System.Windows.Forms.CheckBox
 $script:cbAuto.Bounds = New-Object System.Drawing.Rectangle(14, 86, 258, 24)
@@ -297,7 +297,7 @@ $lblOut = New-Object System.Windows.Forms.Label
 $lblOut.Bounds = New-Object System.Drawing.Rectangle(14, 276, 258, 120)
 $lblOut.Text = '输出子目录：' + "`r`n" +
     '  现代版：<输出目标>\output' + "`r`n" +
-    '  SM18：<输出目标>\sm18' + "`r`n" +
+    '  SuperMemo：<输出目标>\supermemo' + "`r`n" +
     '' + "`r`n" +
     '转换前源文件先复制到中间暂用文件夹，' + "`r`n" +
     '原始页面只读。'

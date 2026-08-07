@@ -1,11 +1,11 @@
 #!/bin/bash
-# Logseq → HTML（SM18）转换器 —— macOS（Apple 芯片 / M 系列）启动脚本
+# Logseq → HTML（SuperMemo）转换器 —— macOS（Apple 芯片 / M 系列）启动脚本
 #
 # 用法：
 #   1) 双击本文件（首次需在终端中允许运行）。
 #   2) 弹出文件选择框后，可多选 .md 页面；
 #      也可以直接把 .md 文件拖到本文件图标上（Finder 会把它们作为参数传入）。
-#   3) 自动转换：现代版 -> output/2HTML/output，SM18 版 -> output/2HTML/sm18。
+#   3) 自动转换：现代版 -> output/2HTML/output，SuperMemo 版 -> output/2HTML/supermemo。
 #      同名输出自动命名为 "名称 (1).html"，绝不覆盖旧文件。
 #
 # 依赖：PowerShell 7（pwsh）。安装：brew install --cask powershell
@@ -87,7 +87,7 @@ echo "图库根目录：$GRAPH_ROOT"
 echo "待转换：${#VALID[@]} 个文件"
 echo "----------------------------------------"
 
-"$PWSH" -NoProfile -File "$CONVERTER" -GraphRoot "$GRAPH_ROOT" -ListFile "$LIST_FILE" -DoModern -DoSm18
+"$PWSH" -NoProfile -File "$CONVERTER" -GraphRoot "$GRAPH_ROOT" -ListFile "$LIST_FILE" -DoModern -DoSupermemo
 RC=$?
 rm -f "$LIST_FILE"
 
@@ -95,7 +95,7 @@ echo "----------------------------------------"
 if [ "$RC" -eq 0 ]; then
   echo "转换完成。输出位置："
   echo "  现代版：$GRAPH_ROOT/output/2HTML/output"
-  echo "  SM18 ：$GRAPH_ROOT/output/2HTML/sm18"
+  echo "  SuperMemo ：$GRAPH_ROOT/output/2HTML/supermemo"
 else
   echo "转换失败，请查看上方错误信息。"
 fi
@@ -107,11 +107,11 @@ if [ "$RC" -eq 0 ] && [ ! -d "$APP_PATH" ]; then
   if [ "$MAKE_APP" = "y" ] || [ "$MAKE_APP" = "Y" ]; then
     SRC="$(mktemp /tmp/logseq2html_droplet.XXXXXX)"
     cat > "$SRC" <<'OSA_DROPLET'
--- Logseq → HTML（SM18）转换器 Droplet（macOS）
+-- Logseq → HTML（SuperMemo）转换器 Droplet（macOS）
 -- 把 .md 文件拖到本应用图标上即可批量转换。
 
 on run
-	display dialog "把 .md 页面拖到「Logseq转换器」图标上即可批量转换。" & return & return & "输出：output/2HTML/output（现代版）、output/2HTML/sm18（SM18 版）；同名文件自动加 (n)。" buttons {"好"} default button 1 with title "Logseq 转换器"
+	display dialog "把 .md 页面拖到「Logseq转换器」图标上即可批量转换。" & return & return & "输出：output/2HTML/output（现代版）、output/2HTML/supermemo（SuperMemo 版）；同名文件自动加 (n)。" buttons {"好"} default button 1 with title "Logseq 转换器"
 end run
 
 on open droppedItems
@@ -139,7 +139,7 @@ on open droppedItems
 		display dialog "未找到 PowerShell 7（pwsh）。请先安装：brew install --cask powershell" buttons {"好"} default button 1 with title "Logseq 转换器"
 		return
 	end if
-	set cmd to quoted form of pwshBin & " -NoProfile -File " & quoted form of (scriptDir & "/gui_convert.ps1") & " -GraphRoot " & quoted form of graphRoot & " -ListFile " & quoted form of listFile & " -DoModern -DoSm18"
+	set cmd to quoted form of pwshBin & " -NoProfile -File " & quoted form of (scriptDir & "/gui_convert.ps1") & " -GraphRoot " & quoted form of graphRoot & " -ListFile " & quoted form of listFile & " -DoModern -DoSupermemo"
 	try
 		set output to do shell script cmd
 		display dialog "转换完成（" & (count of mdFiles) & " 个页面）。" & return & output buttons {"好"} default button 1 with title "Logseq 转换器"

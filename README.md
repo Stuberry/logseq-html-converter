@@ -3,7 +3,7 @@
 把 Logseq 页面（.md）批量转换成两种 HTML：
 
 - 现代打印版：适合黑白打印的可读排版
-- SuperMemo 18 兼容版：纯内联样式、旧版 CSS，可直接复制粘贴进 SM18
+- SuperMemo 兼容版：纯内联样式、旧版 CSS，可直接复制粘贴进 SuperMemo
 
 为避免重复开发和 token 消耗而上传，直接取用即可。
 
@@ -31,7 +31,7 @@
 ## 转换效果示例
 
 - 现代版：[转换效果示例.html](example/转换效果示例.html)
-- SM18 版：[转换效果示例_sm18.html](example/转换效果示例_sm18.html)
+- SuperMemo 版：[转换效果示例_supermemo.html](example/转换效果示例_supermemo.html)
 - 源文件：[转换效果示例.md](example/转换效果示例.md)
 
 展示：标题层级、嵌套列表、高亮/粗斜体、页面链接、标签、表格、脚注、页面嵌入、cloze、任务标记、图片、页面属性。
@@ -58,7 +58,7 @@
 ## 输出
 
 - 现代版：`<输出目标>\output`
-- SM18 版：`<输出目标>\sm18`
+- SuperMemo 版：`<输出目标>\supermemo`
 
 ## 依赖
 
@@ -68,6 +68,6 @@
 ## 命令行
 
 - `logseq2html.ps1`：md → 现代 HTML。必填 `-GraphRoot`；可选 `-Names` / `-PagesDir` / `-TemplateFile` / `-TempDir` / `-OutDir`
-- `sm18_convert.ps1`：现代 HTML → SM18。`-InDir` / `-OutDir`；`-NoExclude` 表示不套用测试文件排除名单
+- `supermemo_convert.ps1`：现代 HTML → SuperMemo。`-InDir` / `-OutDir`；`-NoExclude` 表示不套用测试文件排除名单
 - `gui_convert.ps1`：批处理入口（GUI/启动脚本调用）。`-Files` 或 `-ListFile` 指定页面；`-SourceDir` / `-OutRoot` / `-TempDir` 指定三个路径
 - `check_md_html.ps1`：md↔HTML 覆盖校验。`-GraphRoot` / `-Namespace`

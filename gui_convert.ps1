@@ -1,13 +1,13 @@
-﻿# Logseq -> HTML (SM18) headless batch runner, used by Logseq2HTML_GUI.ps1
-# 输入用户拖入的 .md 页面，经 logseq2html.ps1 + sm18_convert.ps1 转换，
-# 输出到标准目录（output\2HTML\output 与 output\2HTML\sm18）。
+﻿# Logseq -> HTML (SuperMemo) headless batch runner, used by Logseq2HTML_GUI.ps1
+# 输入用户拖入的 .md 页面，经 logseq2html.ps1 + supermemo_convert.ps1 转换，
+# 输出到标准目录（output\2HTML\output 与 output\2HTML\supermemo）。
 # 同名输出不覆盖：已存在时自动命名为 "名称 (1).html"、"名称 (2).html"……
 # 源文件保护：先复制到图库同级工作副本 logseq2html_work，绝不直接修改 pages/。
 param(
     [Parameter(Mandatory = $true)][string]$GraphRoot,
     [string[]]$Files = @(),
     [switch]$DoModern,
-    [switch]$DoSm18,
+    [switch]$DoSupermemo,
     [string]$TempDir = "",
     [string]$ListFile = "",
     [string]$SourceDir = "",
@@ -34,18 +34,18 @@ function Get-UniqueOutPath([string]$dir, [string]$baseName) {
 try {
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
     $converter = Join-Path $scriptDir 'logseq2html.ps1'
-    $sm18Script = Join-Path $scriptDir 'sm18_convert.ps1'
+    $supermemoScript = Join-Path $scriptDir 'supermemo_convert.ps1'
     if (-not $OutRoot) { $OutRoot = Join-Path $GraphRoot 'output/2HTML' }
     $outRoot = $OutRoot
     $modernDir = Join-Path $outRoot 'output'
-    $sm18Dir = Join-Path $outRoot 'sm18'
-    New-Item -ItemType Directory -Force -Path $modernDir, $sm18Dir | Out-Null
+    $supermemoDir = Join-Path $outRoot 'supermemo'
+    New-Item -ItemType Directory -Force -Path $modernDir, $supermemoDir | Out-Null
     if (-not $TempDir) { $TempDir = Join-Path (Split-Path $GraphRoot -Parent) 'logseq2html_work' }
     if (-not $SourceDir) { $SourceDir = Join-Path $GraphRoot 'pages' }
     $tempPages = Join-Path $TempDir 'pages'
     $tempAssets = Join-Path $TempDir 'assets'
 
-    if (-not $DoModern -and -not $DoSm18) { throw '请至少选择现代版或 SM18 版之一' }
+    if (-not $DoModern -and -not $DoSupermemo) { throw '请至少选择现代版或 SuperMemo 版之一' }
 
     # macOS 启动脚本用 -ListFile 传入文件清单（每行一个绝对路径），避免 shell 转义问题
     if ($ListFile) {
@@ -78,8 +78,8 @@ try {
     # 2) 暂存目录（转换完成后清理）
     $staging = Join-Path $outRoot ('.gui_staging_' + [guid]::NewGuid().ToString('N'))
     $stagingModern = Join-Path $staging 'modern'
-    $stagingSm18 = Join-Path $staging 'sm18'
-    New-Item -ItemType Directory -Force -Path $stagingModern, $stagingSm18 | Out-Null
+    $stagingSupermemo = Join-Path $staging 'supermemo'
+    New-Item -ItemType Directory -Force -Path $stagingModern, $stagingSupermemo | Out-Null
 
     # 保留块嵌入索引，使 ((uuid)) 嵌入照常解析
     $indexSrc = Join-Path $modernDir 'uuid_index.json'
@@ -114,15 +114,15 @@ try {
         }
     }
 
-    if ($DoSm18) {
-        Write-Info '[2/2] SM18 转换'
-        & $sm18Script -InDir $stagingModern -OutDir $stagingSm18 -NoExclude
-        $sm18Out = @(Get-ChildItem -LiteralPath $stagingSm18 -Filter '*.html' | Sort-Object Name)
-        foreach ($f in $sm18Out) {
+    if ($DoSupermemo) {
+        Write-Info '[2/2] SuperMemo 转换'
+        & $supermemoScript -InDir $stagingModern -OutDir $stagingSupermemo -NoExclude
+        $supermemoOut = @(Get-ChildItem -LiteralPath $stagingSupermemo -Filter '*.html' | Sort-Object Name)
+        foreach ($f in $supermemoOut) {
             $base = [System.IO.Path]::GetFileNameWithoutExtension($f.Name)
-            $target = Get-UniqueOutPath $sm18Dir $base
+            $target = Get-UniqueOutPath $supermemoDir $base
             Copy-Item -LiteralPath $f.FullName -Destination $target -Force
-            Write-Info ('SM18 输出：' + $target)
+            Write-Info ('SuperMemo 输出：' + $target)
         }
     }
 
