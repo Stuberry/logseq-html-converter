@@ -1,0 +1,5 @@
+# 用户本地设置与转换产物不入库
+converter_settings.json
+output/
+sm18/
+.gui_*

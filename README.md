@@ -1,0 +1,65 @@
+# Logseq 笔记转换 HTML
+
+把 Logseq 页面（.md）批量转换成两种 HTML：
+
+- 现代打印版：适合黑白打印的可读排版
+- SuperMemo 18 兼容版：纯内联样式、旧版 CSS，可直接复制粘贴进 SM18
+
+为避免重复开发和 token 消耗而上传，直接取用即可。
+
+制作：deepseek v4 flash 0731，共消耗三元人民币。
+许可证：MIT（推荐，见 LICENSE）。
+
+## 功能
+
+- 批量转换 .md 页面，不限数量
+- 同名输出自动加 (n)，不覆盖旧文件
+- 源文件只读，先复制到中间暂用文件夹再转换
+- Windows GUI / macOS 启动脚本，双平台可用
+
+## 支持的内容格式
+
+- 脚注：Logseq footnote plugin（正文 `[^n]` 标记 + 文末定义列表）
+- 表格：Markdown 管道表格（`| … |`）渲染为 HTML 表格
+- 嵌入：`{{embed [[页面]]}}` 页面嵌入与 `((uuid))` 块引用渲染为嵌入卡片
+- 页面属性（Page Properties）
+- 高亮 `==文字==`、加粗 `**`、斜体 `*`、页面链接 `[[页面]]`、标签 `#标签`
+- cloze 卡片语法（`{{cloze X}}`、`{{c1 X}}`）与任务标记（TODO/LATER…）
+- 图片（assets 相对路径）
+- 命名空间层级面包屑；输出文件按全层级命名
+
+## Windows
+
+1. 解压 Windows 包，放到 `<图库根>\output\2HTML\`
+2. 双击 `启动转换器.bat`
+3. 在「② 转换选项」设置三个路径（首次设置后自动保存）：
+   - 来源文件夹：Logseq pages 目录
+   - 输出目标文件夹：output\2HTML 目录（含 template.html）
+   - 中间暂用文件夹：工作副本目录
+4. 拖入 .md 文件，点「开始转换」
+
+## macOS
+
+1. 解压 macOS 包，放到 `<图库根>\output\2HTML\`
+2. 安装 PowerShell 7：`brew install --cask powershell`
+3. 双击 `启动转换器_mac.command`
+4. 选择 .md 文件（可多选），或把文件拖到脚本图标上
+
+若双击无反应，先执行：`chmod +x 启动转换器_mac.command`
+
+## 输出
+
+- 现代版：`<输出目标>\output`
+- SM18 版：`<输出目标>\sm18`
+
+## 依赖
+
+- Windows：PowerShell 5.1+（系统自带）
+- macOS：PowerShell 7（pwsh）
+
+## 命令行
+
+- `logseq2html.ps1`：md → 现代 HTML。必填 `-GraphRoot`；可选 `-Names` / `-PagesDir` / `-TemplateFile` / `-TempDir` / `-OutDir`
+- `sm18_convert.ps1`：现代 HTML → SM18。`-InDir` / `-OutDir`；`-NoExclude` 表示不套用测试文件排除名单
+- `gui_convert.ps1`：批处理入口（GUI/启动脚本调用）。`-Files` 或 `-ListFile` 指定页面；`-SourceDir` / `-OutRoot` / `-TempDir` 指定三个路径
+- `check_md_html.ps1`：md↔HTML 覆盖校验。`-GraphRoot` / `-Namespace`
