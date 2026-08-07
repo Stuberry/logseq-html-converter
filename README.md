@@ -7,15 +7,15 @@
 
 由于我当时没找到合适的转换方法，遂在完成后为避免重复开发和 token 消耗而上传，直接取用即可，可以自行丢给ai修改样式。
 
-制作：deepseek v4 flash 0731，共消耗两元多人民币，略de小bug。瘫在椅子上。
+制作：deepseek v4 flash 0731，共消耗两元多人民币，命它测试完我的graph后略de小bug制成。瘫在椅子上。
 许可证：MIT。
 
 ## 功能
 
-- 批量转换 .md 页面为适合黑白打印的蓝色审美版html（其实也符合网页审美，见[转换效果示例.html](example/转换效果示例.html)）
+- 批量转换 .md 页面为适合黑白打印的蓝色审美版html（其实也符合网页审美，见[转换效果示例png](example/HTML示例.png)）
 - 源文件只读，先复制到中间暂用文件夹再转换。同名输出不覆盖旧文件。转换登记在md文件，方便你看看是什么时候转换的。
 - Windows GUI / macOS 启动脚本，双平台可用，都在压缩包里。
-- 支持各种内容格式，包括渲染嵌入、表格、页面属性、去除双链、去除cloze、脚注*（反正我用的是logseq-footnote-plugin+preview-footnote）*等等。输出的html名包含md中的命名空间。
+- 支持各种内容格式，包括渲染嵌入、表格、页面属性、**去除双链和cloze**、脚注*（反正我用的是logseq-footnote-plugin+preview-footnote）*等等。输出的html名包含md中的命名空间。
 - 兼容supermemo等旧css，单挂一个转换脚本实现，随时取消。
 
 ## 内容格式
@@ -31,7 +31,7 @@
 
 ## 转换效果示例
 
-- 现代版：[转换效果示例.html](example/转换效果示例.html)
+- 现代版：[图片](example/HTML示例.png)；[网页](example/转换效果示例.html)
 - SuperMemo 版：[转换效果示例_supermemo.html](example/转换效果示例_supermemo.html)
 - 源文件：[转换效果示例.md](example/转换效果示例.md)
 
@@ -49,11 +49,12 @@
 4. 拖入 .md 文件，点「开始转换」
 
 ## macOS
+未测试块引用问题。
 
 1. 解压 macOS 包，放到 `<图库根>\output\2HTML\`
 2. 用 homebrew 安装 PowerShell 7：`brew install --cask powershell`，或者直接下载内置pwsh的release版本。
 3. 双击 `启动转换器_mac.command`
-4. 选择 .md 文件（可多选），或把文件拖到脚本图标上
+4. 同上。选择 .md 文件（可多选），或把文件拖到脚本图标上
 
 若双击无反应，先赋权，可执行：`chmod +x 启动转换器_mac.command`
 
