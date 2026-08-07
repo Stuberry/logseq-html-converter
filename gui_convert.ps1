@@ -35,6 +35,7 @@ try {
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
     $converter = Join-Path $scriptDir 'logseq2html.ps1'
     $supermemoScript = Join-Path $scriptDir 'supermemo_convert.ps1'
+    $indexBuilder = Join-Path $scriptDir 'update_uuid_index.ps1'
     if (-not $OutRoot) { $OutRoot = Join-Path $GraphRoot 'output/2HTML' }
     $outRoot = $OutRoot
     $modernDir = Join-Path $outRoot 'output'
@@ -81,9 +82,32 @@ try {
     $stagingSupermemo = Join-Path $staging 'supermemo'
     New-Item -ItemType Directory -Force -Path $stagingModern, $stagingSupermemo | Out-Null
 
-    # 保留块嵌入索引，使 ((uuid)) 嵌入照常解析
+    # 保留块嵌入索引，使 ((uuid)) 嵌入照常解析；缺失时自动生成，过期时提示
     $indexSrc = Join-Path $modernDir 'uuid_index.json'
-    if (Test-Path -LiteralPath $indexSrc) {
+    if (-not (Test-Path -LiteralPath $indexSrc)) {
+        if (Test-Path -LiteralPath $indexBuilder) {
+            Write-Info 'uuid_index.json 不存在，自动生成…'
+            & $indexBuilder -GraphRoot $GraphRoot -OutDir $modernDir -Force
+        } else {
+            Write-Info 'WARNING: 找不到 update_uuid_index.ps1，块嵌入将保持未解析。'
+        }
+    } else {
+        try {
+            $idxData = Get-Content -LiteralPath $indexSrc -Raw -Encoding UTF8 | ConvertFrom-Json
+            $cachedMtime = [double]$idxData.graph_mtime
+            $epoch = [DateTime]'1970-01-01T00:00:00Z'
+            $currentMax = 0.0
+            $pagesDir = Join-Path $GraphRoot 'pages'
+            if (Test-Path -LiteralPath $pagesDir) {
+                Get-ChildItem -LiteralPath $pagesDir -Recurse -Filter '*.md' -File -ErrorAction SilentlyContinue | ForEach-Object {
+                    $t = ($_.LastWriteTime.ToUniversalTime() - $epoch).TotalSeconds
+                    if ($t -gt $currentMax) { $currentMax = $t }
+                }
+            }
+            if ($currentMax -gt ($cachedMtime + 1)) {
+                Write-Info 'WARNING: 图库有更新，uuid_index.json 可能过期；可在 GUI 点「更新 UUID 引用索引」刷新。'
+            }
+        } catch { }
         Copy-Item -LiteralPath $indexSrc -Destination (Join-Path $stagingModern 'uuid_index.json') -Force
     }
 

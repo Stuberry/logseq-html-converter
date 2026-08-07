@@ -10,6 +10,7 @@ Add-Type -AssemblyName System.Drawing
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $script:runnerPath = Join-Path $scriptDir 'gui_convert.ps1'
+$script:indexRunnerPath = Join-Path $scriptDir 'update_uuid_index.ps1'
 $script:graphRoot = Split-Path -Parent (Split-Path -Parent $scriptDir)
 $script:defaultSource = ''
 $script:defaultOutRoot = ''
@@ -17,6 +18,7 @@ $script:defaultTemp = ''
 $script:settingsFile = Join-Path $scriptDir 'converter_settings.json'
 $script:fileList = New-Object System.Collections.ArrayList
 $script:job = $null
+$script:jobKind = 'convert'
 $script:sawError = $false
 
 # ---------------- helpers ----------------
@@ -81,6 +83,7 @@ function Set-UiBusy([bool]$busy) {
     $script:btnSource.Enabled = -not $busy
     $script:btnOutRoot.Enabled = -not $busy
     $script:btnTemp.Enabled   = -not $busy
+    $script:btnIndex.Enabled  = -not $busy
     $script:btnExit.Enabled   = -not $busy
     $script:txtSource.Enabled = -not $busy
     $script:txtOutRoot.Enabled = -not $busy
@@ -137,6 +140,7 @@ function Start-Conversion {
     Save-Settings
     Set-UiBusy $true
     $script:sawError = $false
+    $script:jobKind = 'convert'
     Append-Log '========== 开始转换 =========='
     $files = @($script:fileList.ToArray())
     $doModern = [bool]$script:cbModern.Checked
@@ -305,6 +309,11 @@ $lblOut.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 8.5)
 $lblOut.ForeColor = [System.Drawing.Color]::Gray
 $grp2.Controls.Add($lblOut)
 
+$script:btnIndex = New-Object System.Windows.Forms.Button
+$script:btnIndex.Bounds = New-Object System.Drawing.Rectangle(14, 402, 258, 30)
+$script:btnIndex.Text = '更新 UUID 引用索引'
+$grp2.Controls.Add($script:btnIndex)
+
 # ③ 运行日志
 $grp3 = New-Object System.Windows.Forms.GroupBox
 $grp3.Bounds = New-Object System.Drawing.Rectangle(16, 502, 948, 220)
@@ -434,6 +443,36 @@ $script:btnTemp.Add_Click({
         $script:txtTemp.Text = $dlg.SelectedPath
     }
 })
+$script:btnIndex.Add_Click({
+    if ($script:job -and $script:job.State -eq 'Running') { return }
+    $outRoot = $script:txtOutRoot.Text.Trim()
+    if (-not $outRoot) {
+        [void][System.Windows.Forms.MessageBox]::Show(
+            '请先在「② 转换选项」设置输出目标文件夹。',
+            '提示',
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Warning)
+        return
+    }
+    $graphRoot = Split-Path -Parent (Split-Path -Parent $outRoot)
+    if (-not (Test-Path -LiteralPath (Join-Path $graphRoot 'pages'))) {
+        [void][System.Windows.Forms.MessageBox]::Show(
+            '无法定位图库：输出目标文件夹的上级不是图库根。' + "`r`n" + $graphRoot,
+            '提示',
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Warning)
+        return
+    }
+    Set-UiBusy $true
+    $script:sawError = $false
+    $script:jobKind = 'index'
+    Append-Log '========== 更新 UUID 引用索引（全库扫描）=========='
+    $script:job = Start-Job -ScriptBlock {
+        param($runner, $graphRoot, $outRoot)
+        & $runner -GraphRoot $graphRoot -OutDir (Join-Path $outRoot 'output') -Force
+    } -ArgumentList $script:indexRunnerPath, $graphRoot, $outRoot
+    $script:jobTimer.Start()
+})
 
 $script:jobTimer = New-Object System.Windows.Forms.Timer
 $script:jobTimer.Interval = 400
@@ -453,11 +492,14 @@ $script:jobTimer.Add_Tick({
         }
         if ($script:sawError) {
             Append-Log '========== 转换失败（详见上方错误信息）=========='
+        } elseif ($script:jobKind -eq 'index') {
+            Append-Log '========== UUID 引用索引更新完成 =========='
         } else {
             Append-Log '========== 转换完成 =========='
         }
         Remove-Job -Job $script:job -Force
         $script:job = $null
+        $script:jobKind = 'convert'
         Set-UiBusy $false
     }
 })

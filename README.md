@@ -44,14 +44,21 @@
    - 来源文件夹：Logseq pages 目录
    - 输出目标文件夹：output\2HTML 目录（含 template.html）
    - 中间暂用文件夹：工作副本目录
-4. 拖入 .md 文件，点「开始转换」
+4. （可选）点「更新 UUID 引用索引」刷新块嵌入索引；首次转换时如索引缺失会自动生成
+5. 拖入 .md 文件，点「开始转换」
 
 ## macOS
 
+两种安装包（从 Releases 下载）：
+
+- 内置版（推荐）：`Logseq-HTML-Converter-macOS.zip`，内含 PowerShell 运行时，解压即用，无需安装任何东西
+- Homebrew 版：`Logseq-HTML-Converter-macOS-Homebrew.zip`，需先安装 PowerShell 7：`brew install --cask powershell`
+
+使用步骤：
+
 1. 解压 macOS 包，放到 `<图库根>\output\2HTML\`
-2. 安装 PowerShell 7：`brew install --cask powershell`
-3. 双击 `启动转换器_mac.command`
-4. 选择 .md 文件（可多选），或把文件拖到脚本图标上
+2. 双击 `启动转换器_mac.command`
+3. 选择 .md 文件（可多选），或把文件拖到脚本图标上
 
 若双击无反应，先执行：`chmod +x 启动转换器_mac.command`
 
@@ -63,7 +70,7 @@
 ## 依赖
 
 - Windows：PowerShell 5.1+（系统自带）
-- macOS：PowerShell 7（pwsh）
+- macOS：内置版自带 PowerShell 运行时；Homebrew 版需 PowerShell 7（pwsh）
 
 ## 命令行
 
@@ -71,3 +78,4 @@
 - `supermemo_convert.ps1`：现代 HTML → SuperMemo。`-InDir` / `-OutDir`；`-NoExclude` 表示不套用测试文件排除名单
 - `gui_convert.ps1`：批处理入口（GUI/启动脚本调用）。`-Files` 或 `-ListFile` 指定页面；`-SourceDir` / `-OutRoot` / `-TempDir` 指定三个路径
 - `check_md_html.ps1`：md↔HTML 覆盖校验。`-GraphRoot` / `-Namespace`
+- `update_uuid_index.ps1`：生成/更新 UUID 引用索引（uuid_index.json，`((uuid))` 块嵌入用）。`-GraphRoot`；`-Force` 强制重建；GUI 有对应按钮

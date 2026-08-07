@@ -8,7 +8,8 @@
 #   3) 自动转换：现代版 -> output/2HTML/output，SuperMemo 版 -> output/2HTML/supermemo。
 #      同名输出自动命名为 "名称 (1).html"，绝不覆盖旧文件。
 #
-# 依赖：PowerShell 7（pwsh）。安装：brew install --cask powershell
+# 运行环境：优先使用包内自带的 pwsh/ 运行时（无需安装）；
+# 没有则使用系统 PowerShell 7（brew install --cask powershell）。
 # 位置：请放在 <图库根>/output/2HTML/ 目录下（与 gui_convert.ps1 同级）。
 
 set -u
@@ -30,12 +31,18 @@ if [ ! -f "$CONVERTER" ]; then
   exit 1
 fi
 
-PWSH="$(command -v pwsh 2>/dev/null || true)"
+PWSH=""
+if [ -x "$SCRIPT_DIR/pwsh/pwsh" ]; then
+  PWSH="$SCRIPT_DIR/pwsh/pwsh"
+  chmod +x "$PWSH" 2>/dev/null || true
+fi
+if [ -z "$PWSH" ]; then PWSH="$(command -v pwsh 2>/dev/null || true)"; fi
 if [ -z "$PWSH" ] && [ -x /opt/homebrew/bin/pwsh ]; then PWSH="/opt/homebrew/bin/pwsh"; fi
 if [ -z "$PWSH" ] && [ -x /usr/local/bin/pwsh ]; then PWSH="/usr/local/bin/pwsh"; fi
 if [ -z "$PWSH" ]; then
   echo "未找到 PowerShell 7（pwsh）。请先安装："
   echo "  brew install --cask powershell"
+  echo "（或使用「内置版」macOS 安装包，解压即用，无需安装）"
   read -r -p "按回车键退出…"
   exit 1
 fi
@@ -134,9 +141,10 @@ on open droppedItems
 		write (p & linefeed) to fh as «class utf8»
 	end repeat
 	close access fh
-	set pwshBin to do shell script "command -v pwsh 2>/dev/null || /opt/homebrew/bin/pwsh 2>/dev/null || /usr/local/bin/pwsh 2>/dev/null || true"
+	set bundled to quoted form of (scriptDir & "/pwsh/pwsh")
+	set pwshBin to do shell script "if [ -x " & bundled & " ]; then chmod +x " & bundled & " 2>/dev/null; echo " & bundled & "; else command -v pwsh 2>/dev/null || /opt/homebrew/bin/pwsh 2>/dev/null || /usr/local/bin/pwsh 2>/dev/null || true; fi"
 	if pwshBin is "" then
-		display dialog "未找到 PowerShell 7（pwsh）。请先安装：brew install --cask powershell" buttons {"好"} default button 1 with title "Logseq 转换器"
+		display dialog "未找到 PowerShell 7（pwsh）。请先安装：brew install --cask powershell，或改用内置版 macOS 安装包。" buttons {"好"} default button 1 with title "Logseq 转换器"
 		return
 	end if
 	set cmd to quoted form of pwshBin & " -NoProfile -File " & quoted form of (scriptDir & "/gui_convert.ps1") & " -GraphRoot " & quoted form of graphRoot & " -ListFile " & quoted form of listFile & " -DoModern -DoSupermemo"
