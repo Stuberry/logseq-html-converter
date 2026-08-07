@@ -1,0 +1,9 @@
+* text=auto
+*.command text eol=lf
+*.bat text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+LICENSE text eol=lf
+.gitignore text eol=lf
+*.zip binary
