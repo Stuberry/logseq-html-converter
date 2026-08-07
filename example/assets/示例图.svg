@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="120">
+  <rect width="320" height="120" fill="#eef7ff" stroke="#bce0ff"/>
+  <text x="16" y="36" font-size="16" fill="#0056b3">示例图片（SVG）</text>
+  <text x="16" y="66" font-size="13" fill="#333333">转换器会把 assets 相对路径的图片</text>
+  <text x="16" y="90" font-size="13" fill="#333333">复制到输出目录并保持相对链接。</text>
+</svg>

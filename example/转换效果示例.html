@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>转换效果示例</title>
+  <style>
+
+    @page {
+        size: A4;
+        margin: 20mm 15mm 16mm 15mm;
+        @top-left {
+            content: "转换效果示例";
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 11px;
+            color: #666666;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 6px;
+            width: 100%;
+        }
+        @top-center {
+            content: "转换效果示例";
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 11px;
+            color: #111111;
+            font-weight: bold;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 6px;
+            width: 100%;
+        }
+    }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: #111111;
+        background-color: #ffffff;
+        line-height: 1.6;
+        margin: 0;
+        padding: 0;
+        font-size: 14px;
+    }
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .title-wrapper {
+        margin-bottom: 24px;
+        text-align: left;
+    }
+    .breadcrumbs {
+        font-size: 13px;
+        color: #666666;
+        margin-bottom: 8px;
+    }
+    .breadcrumbs span {
+        margin: 0 4px;
+    }
+    h1.page-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #000000;
+        margin: 0 0 12px 0;
+    }
+    .title-underline {
+        height: 2px;
+        background-color: #000000;
+        width: 100%;
+    }
+    
+    .page-properties {
+        background-color: #eef7ff;
+        border: 1px solid #bce0ff;
+        border-radius: 4px;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        font-size: 13px;
+    }
+    .page-properties h3 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        border-bottom: 1px dashed #bce0ff;
+        padding-bottom: 4px;
+        color: #0056b3;
+    }
+    .page-properties table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .page-properties th {
+        text-align: left;
+        width: 120px;
+        color: #555555;
+        padding: 3px 0;
+        vertical-align: top;
+    }
+    .page-properties td {
+        padding: 3px 0;
+        color: #111111;
+    }
+    
+    ul.bullet-list {
+        list-style-type: none;
+        padding-left: 18px;
+        margin: 4px 0;
+        border-left: 1px solid #e0e0e0;
+    }
+    li.bullet-item {
+        margin-bottom: 6px;
+        position: relative;
+    }
+    li.bullet-item::before {
+        content: "•";
+        position: absolute;
+        left: -12px;
+        color: #666666;
+    }
+    .bullet-content {
+        display: inline-block;
+        vertical-align: top;
+        width: 100%;
+    }
+    .text-paragraph {
+        margin: 8px 0 8px 18px;
+    }
+    .section-title {
+        background-color: #f0f0f0;
+        border-left: 4px solid #333333;
+        padding: 6px 12px;
+        margin: 14px 0 8px 0;
+        font-weight: bold;
+    }
+    h2.section-title { font-size: 18px; }
+    h3.section-title { font-size: 16px; }
+    h4.section-title { font-size: 14px; }
+    
+    .logseq-highlight {
+        background-color: #e0e0e0;
+        border-bottom: 1.5px solid #333333;
+        color: #000000;
+        padding: 1px 3px;
+        font-weight: bold;
+    }
+    .logseq-bracket {
+        color: #888888;
+        font-weight: normal;
+    }
+    .logseq-page-link {
+        color: #000000;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+    .logseq-tag {
+        background-color: #f0f0f0;
+        border: 1px solid #dddddd;
+        border-radius: 3px;
+        padding: 1px 4px;
+        font-size: 11px;
+        color: #444444;
+    }
+    
+    /* Styled container for resolved block embeds */
+    .logseq-embed-resolved {
+        border: 1px solid #e0e0e0;
+        border-left: 4px solid #0056b3;
+        background-color: #fcfdfe;
+        padding: 12px 16px;
+        margin: 8px 0;
+        border-radius: 4px;
+    }
+    .embed-resolved-text {
+        color: #222222;
+        margin-bottom: 6px;
+    }
+    .embed-source-label {
+        font-size: 11px;
+        color: #666666;
+        text-align: right;
+        font-style: italic;
+    }
+    /* 嵌入来源标题（模板扩展）：页面名置于卡片左上角 */
+    .embed-source-title {
+        font-size: 13px;
+        font-weight: bold;
+        color: #333333;
+        margin-bottom: 6px;
+    }
+    /* 表格样式（模板扩展） */
+    .logseq-table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 8px 0;
+    }
+    .logseq-table th,
+    .logseq-table td {
+        border: 1px solid #cccccc;
+        padding: 4px 8px;
+        text-align: left;
+        font-size: 13px;
+    }
+    .logseq-table th {
+        background-color: #f0f0f0;
+        font-weight: bold;
+    }
+    /* 脚注区样式（模板扩展）：与正文章节区分，弱化层级 */
+    li.footnotes-heading {
+        margin-top: 24px;
+    }
+    h2.footnotes-title {
+        font-size: 13px;
+        font-weight: bold;
+        color: #666666;
+        border-top: 1px solid #e0e0e0;
+        padding-top: 10px;
+        margin: 0 0 6px 0;
+    }
+    ul.footnotes-list {
+        border-left: none;
+        padding-left: 0;
+        margin: 0;
+        font-size: 12px;
+        color: #666666;
+        line-height: 1.5;
+    }
+    ul.footnotes-list li.bullet-item {
+        margin-bottom: 3px;
+    }
+    ul.footnotes-list li.bullet-item::before {
+        content: none;
+    }
+    
+    @media print {
+        body {
+            background-color: #ffffff;
+            color: #000000;
+        }
+        .container {
+            max-width: 100%;
+            padding: 0;
+        }
+        ul.bullet-list {
+            border-left: 1px solid #b0b0b0;
+        }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title-wrapper">
+      <div class="breadcrumbs">转换效果示例</div>
+      <h1 class="page-title">转换效果示例</h1>
+      <div class="title-underline"></div>
+    </div>
+    <div class="page-properties"><h3>Page Properties</h3><table><tr><th>title</th><td>转换效果示例</td></tr><tr><th>tags</th><td>示例, 样式</td></tr><tr><th>created</th><td>2026-08-07</td></tr></table></div>
+    <div class="page-body">
+      <ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">这份页面用于展示转换器的排版效果：标题层级、列表、文字样式、表格、脚注、嵌入、图片、页面属性等。</div>
+</li>
+<li class="bullet-item"><div class="bullet-content">文字样式：<span class="logseq-highlight">高亮</span>、<strong>加粗</strong>、<em>斜体</em>、<strong><em>粗斜体</em></strong>、<span class="logseq-page-link">页面链接</span>、<span class="logseq-tag">示例标签</span></div>
+</li>
+<li class="bullet-item"><div class="bullet-content">这是待办任务示例（开头的标记会被剥离）</div>
+</li>
+<li class="bullet-item"><div class="bullet-content">卡片语法：点击展开的隐藏内容、复习卡内容</div>
+</li>
+<li class="heading-item"><div class="bullet-content"><h2 class="section-title">章节标题示例</h2></div>
+<ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">这是章节下的正文块。</div>
+</li>
+<li class="heading-item"><div class="bullet-content"><h3 class="section-title">小节标题示例</h3></div>
+<ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">这是小节下的正文块。</div>
+
+</li>
+</ul>
+
+</li>
+</ul>
+</li>
+<li class="bullet-item"><div class="bullet-content">嵌套列表：</div>
+<ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">第一层子项</div>
+<ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">第二层子项</div>
+<ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">第三层子项</div>
+
+</li>
+</ul>
+
+</li>
+</ul>
+
+</li>
+</ul>
+</li>
+<li class="bullet-item"><div class="bullet-content">表格示例：
+<table class="logseq-table"><thead><tr><th>功能</th><th>效果</th></tr></thead><tbody><tr><td>黑白打印</td><td>弱化配色、层次清晰</td></tr><tr><td>SuperMemo 18</td><td>纯内联样式、可直接粘贴</td></tr></tbody></table></div>
+</li>
+<li class="bullet-item"><div class="bullet-content">页面嵌入示例：<div class="logseq-embed-resolved"><div class="embed-source-title">示例嵌入来源</div><div class="embed-resolved-text">
+<ul class="bullet-list">
+<li class="bullet-item"><div class="bullet-content">这是被嵌入页面的内容，会以嵌入卡片形式出现在示例页中。</div>
+</li>
+<li class="bullet-item"><div class="bullet-content">嵌入卡片左上角显示来源页面名，右下角显示「来自：」。</div>
+</li>
+<li class="bullet-item"><div class="bullet-content">嵌入内容同样支持<strong>加粗</strong>、<span class="logseq-highlight">高亮</span>等行内样式。</div>
+
+</li>
+</ul></div><div class="embed-source-label">来自：示例嵌入来源</div></div></div>
+</li>
+<li class="bullet-item"><div class="bullet-content">图片示例：<img src="assets/示例图.svg" alt="" style="max-width:100%;"></div>
+</li>
+<li class="bullet-item"><div class="bullet-content">脚注示例：正文引用[^1]，再引用[^2]。</div>
+</li>
+<li class="heading-item footnotes-heading"><div class="bullet-content"><h2 class="footnotes-title">Footnotes</h2></div>
+<ul class="bullet-list footnotes-list">
+<li class="bullet-item"><div class="bullet-content">[^1]: 第一条脚注：脚注区使用独立样式，不套用正文标题样式。</div>
+</li>
+<li class="bullet-item"><div class="bullet-content">[^2]: 第二条脚注：正文标记在 SM18 版中转为上标。</div>
+
+</li>
+</ul>
+
+</li>
+</ul>
+    </div>
+  </div>
+</body>
+</html>
