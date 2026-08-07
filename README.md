@@ -15,7 +15,7 @@
 - 批量转换 .md 页面为适合黑白打印的蓝色审美版html（其实也符合网页审美，见[转换效果示例png](example/HTML示例.png)）
 - 源文件只读，先复制到中间暂用文件夹再转换。同名输出不覆盖旧文件。转换登记在md文件，方便你看看是什么时候转换的。
 - Windows GUI / macOS 启动脚本，双平台可用，都在压缩包里。
-- 支持各种内容格式，包括渲染嵌入、表格、页面属性、**去除双链和cloze**、脚注*（反正我用的是logseq-footnote-plugin+preview-footnote）*等等。输出的html名包含md中的命名空间。
+- 支持各种内容格式，包括渲染嵌入、表格、页面属性、**去除双链和cloze**、脚注 *（反正我用的是logseq-footnote-plugin+preview-footnote）* 等等。输出的html名包含md中的命名空间。
 - 兼容supermemo等旧css，单挂一个转换脚本实现，随时取消。
 
 ## 内容格式
@@ -49,7 +49,7 @@
 4. 拖入 .md 文件，点「开始转换」
 
 ## macOS
-未测试块引用问题。
+未测试。可能有块引用等问题，只是一并做了打包。
 
 1. 解压 macOS 包，放到 `<图库根>\output\2HTML\`
 2. 用 homebrew 安装 PowerShell 7：`brew install --cask powershell`，或者直接下载内置pwsh的release版本。
